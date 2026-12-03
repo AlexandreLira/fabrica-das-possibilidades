@@ -13,6 +13,7 @@ export function CertificationGroups({ revealedGroups, onReveal }: {
 
   return <section className="certification-board" aria-labelledby="certification-heading">
     <h2 id="certification-heading">Crachás de certificação</h2>
+    <p>NR significa Norma Regulamentadora. NR-10 trata da segurança com eletricidade; NR-12, da segurança em máquinas e equipamentos; e NR-35, da segurança no trabalho em altura.</p>
     <div className="certification-intersections">
       <h3>Quem aparece em mais de uma lista</h3>
       <dl>
@@ -64,6 +65,6 @@ export function CertificationBreakdown({ completed }: { completed: boolean }) {
         </ul>
       </li>)}
     </ul>
-    {completed && <p className="certification-total"><strong>24 − 3 = 21</strong> coordenadores disponíveis</p>}
+    <p className="certification-total"><strong>24 − 3 = 21</strong> coordenadores disponíveis</p>
   </section>;
 }

@@ -19,7 +19,7 @@ export function VaultChallenge({ challenge }: { challenge: VaultChallengeDefinit
   const [answer, setAnswer] = useState<number | null>(null);
   const [hintVisible, setHintVisible] = useState(false);
   const [feedback, setFeedback] = useState('');
-  const [wrongAttempts, setWrongAttempts] = useState(0);
+  const [solutionVisible, setSolutionVisible] = useState(false);
   const [completed, setCompleted] = useState(false);
   const nextChallenge = getNextChallenge(challenge.id);
 
@@ -38,6 +38,7 @@ export function VaultChallenge({ challenge }: { challenge: VaultChallengeDefinit
 
   const confirmAnswer = () => {
     if (!tested || answer === null || completed) return;
+    setSolutionVisible(true);
     if (answer === challenge.correctAnswer) {
       setCompleted(true);
       setFeedback(challenge.successExplanation);
@@ -45,7 +46,6 @@ export function VaultChallenge({ challenge }: { challenge: VaultChallengeDefinit
       playFeedback('complete');
     } else {
       setFeedback(challenge.feedback[answer] ?? '');
-      setWrongAttempts((attempts) => attempts + 1);
       setAnswer(null);
       playFeedback('error');
     }
@@ -58,7 +58,7 @@ export function VaultChallenge({ challenge }: { challenge: VaultChallengeDefinit
     setAnswer(null);
     setHintVisible(false);
     setFeedback('');
-    setWrongAttempts(0);
+    setSolutionVisible(false);
     setCompleted(false);
   };
 
@@ -106,6 +106,7 @@ export function VaultChallenge({ challenge }: { challenge: VaultChallengeDefinit
       hintVisible={hintVisible}
       feedback={feedback}
       completed={completed}
+      solutionVisible={solutionVisible}
       confirmLabel="Enviar Resposta"
       formatAnswer={formatAnswer}
       onSelect={(value) => { setAnswer(value); setFeedback(''); }}
@@ -113,7 +114,7 @@ export function VaultChallenge({ challenge }: { challenge: VaultChallengeDefinit
       onConfirm={confirmAnswer}
     />
 
-    {(completed || wrongAttempts >= 2) && <section className="vault-solution" aria-labelledby="vault-solution-heading">
+    {solutionVisible && <section className="vault-solution" aria-labelledby="vault-solution-heading">
       <h2 id="vault-solution-heading">Conte os dois casos</h2>
       <div className="vault-cases">
         <div><h3>Último algarismo: 0</h3><p>O primeiro tem 9 opções e o do meio tem 8.</p>
@@ -122,7 +123,7 @@ export function VaultChallenge({ challenge }: { challenge: VaultChallengeDefinit
           <strong>4 × 8 × 8 = {vaultEndingInOtherEven}</strong></div>
       </div>
       <p>Os casos somam {vaultDigitCombinations} trios. Cada trio combina com as cinco letras.</p>
-      {completed && <p className="challenge-equation four-terms">5 × {vaultDigitCombinations} = {formatAnswer(challenge.correctAnswer)}</p>}
+      <p className="challenge-equation four-terms">5 × {vaultDigitCombinations} = {formatAnswer(challenge.correctAnswer)}</p>
     </section>}
 
     {completed && <CompletionActions

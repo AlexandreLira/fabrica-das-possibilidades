@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#112938">
+  <title>Cenário 3 — Avaliação dos jogos</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #112938;
+      --ink-soft: #36525f;
+      --paper: #ffffff;
+      --white: #ffffff;
+      --gold: #f4c955;
+      --gold-ink: #805b00;
+      --aqua: #71dfda;
+      --aqua-ink: #176c70;
+      --line: #d8dfd9;
+      --muted: #536a73;
+      --green: #2b7c64;
+      --red: #a34432;
+      --font: "Trebuchet MS", Arial, ui-sans-serif, system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow: hidden;
+      color: var(--ink);
+      background: #ffffff;
+      font-family: var(--font);
+    }
+    button { font: inherit; }
+    .deck {
+      width: min(100vw, 177.78vh);
+      height: min(100vh, 56.25vw);
+      min-height: 420px;
+      margin: auto;
+      position: relative;
+      overflow: hidden;
+      background: var(--paper);
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      padding: clamp(34px, 6.2vw, 88px) clamp(30px, 7vw, 104px) 100px;
+      overflow: auto;
+      background: var(--paper);
+    }
+    .slide.active { display: flex; flex-direction: column; }
+    .slide::before {
+      content: ""; position: absolute; top: clamp(25px, 3.8vw, 52px); left: clamp(30px, 7vw, 104px);
+      width: 42px; height: 6px; background: var(--gold); border-radius: 1px;
+    }
+    .slide.cover {
+      justify-content: center;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .slide.cover::before { width: 54px; height: 7px; }
+    .cover-hero {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      gap: clamp(28px, 4vw, 72px);
+      width: 100%;
+      margin: auto 0;
+    }
+    .cover-copy { min-width: 0; }
+    .cover-art {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: min(60vh, 620px);
+      min-height: 300px;
+    }
+    .bot-illustration { position:relative; width:min(72%, 500px); max-height:90%; height:auto; image-rendering:pixelated; filter:drop-shadow(9px 10px 0 #11293812); }
+    .symbol { position:absolute; font-weight:900; line-height:1; }
+    .symbol.plus { top:15%; left:16%; color:var(--aqua-ink); font-size:3.5rem; }
+    .symbol.block { top:22%; right:13%; width:21px; height:21px; background:var(--gold); }
+    .symbol.times { right:12%; bottom:22%; color:var(--gold-ink); font-size:3.2rem; }
+    .eyebrow { margin:0 0 18px; color:var(--green); font-size:.76rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+    .cover .eyebrow { color:var(--aqua-ink); }
+    h1, h2, h3, p { margin-top:0; }
+    h1 { max-width:850px; margin-bottom:20px; font-size:clamp(2.4rem,6.3vw,5.4rem); line-height:.98; letter-spacing:-.055em; }
+    h2 { max-width:900px; margin-bottom:28px; font-size:clamp(2rem,4.2vw,3.65rem); line-height:1.02; letter-spacing:-.045em; }
+    h3 { margin-bottom:10px; font-size:clamp(1.08rem,1.8vw,1.45rem); line-height:1.15; }
+    .cover h1 span { display:block; color:var(--gold-ink); }
+    .subtitle { max-width:590px; margin:0; color:var(--ink-soft); font-size:clamp(1.05rem,2vw,1.45rem); line-height:1.5; }
+    .cover-meta { position:absolute; bottom:9%; left:clamp(30px,7vw,104px); color:var(--muted); font-size:.92rem; }
+    .lead { max-width:880px; margin:0 0 28px; color:var(--ink-soft); font-size:clamp(1.05rem,1.9vw,1.45rem); line-height:1.5; }
+    .columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(22px,4vw,56px); }
+    .three { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .flat-block { padding-top:16px; border-top:5px solid var(--gold); }
+    .flat-block:nth-child(2) { border-color:var(--aqua-ink); }
+    .flat-block:nth-child(3) { border-color:#a9b8ba; }
+    .flat-block p, .body-copy { color:var(--ink-soft); font-size:clamp(.98rem,1.5vw,1.2rem); line-height:1.48; }
+    .big-number { display:block; margin:2px 0 12px; font-size:clamp(2.6rem,6vw,5rem); font-weight:850; line-height:1; letter-spacing:-.06em; }
+    .note { padding:15px 18px; border-left:5px solid var(--aqua-ink); color:var(--ink-soft); background:#effafa; font-size:.96rem; line-height:1.45; }
+    .methodline { display:flex; gap:16px; align-items:baseline; padding:16px 0; border-bottom:1px solid var(--line); font-size:clamp(1rem,1.7vw,1.25rem); }
+    .methodline strong { min-width:100px; color:var(--aqua-ink); }
+    .result-table { width:100%; border-collapse:collapse; font-size:clamp(.88rem,1.5vw,1.13rem); }
+    .result-table th { padding:12px 10px; text-align:left; color:var(--muted); font-size:.75em; text-transform:uppercase; letter-spacing:.07em; border-bottom:2px solid var(--ink); }
+    .result-table td { padding:15px 10px; border-bottom:1px solid var(--line); vertical-align:middle; }
+    .result-table td:not(:first-child), .result-table th:not(:first-child) { text-align:center; }
+    .score { display:inline-grid; place-items:center; width:46px; height:46px; border-radius:50%; color:var(--ink); background:var(--gold); font-size:1.2rem; font-weight:850; }
+    .score.good { background:#bcefeb; }
+    .legend { margin:14px 0 0; color:var(--muted); font-size:.85rem; }
+    .quote { position:relative; max-width:950px; margin:4px 0 28px; padding:0 0 0 24px; border-left:5px solid var(--gold); font-size:clamp(1.2rem,2.25vw,1.8rem); line-height:1.42; font-weight:600; }
+    .quote small { display:block; margin-top:14px; color:var(--muted); font-size:.8rem; font-weight:500; }
+    .priority-list { display:grid; grid-template-columns:1fr; gap:12px; padding:0; margin:8px 0 0; list-style:none; counter-reset:item; }
+    .priority-list li { display:grid; grid-template-columns:42px 1fr; gap:14px; align-items:start; color:var(--ink-soft); font-size:clamp(1rem,1.65vw,1.28rem); line-height:1.38; }
+    .priority-list li::before { counter-increment:item; content:"0" counter(item); color:var(--aqua-ink); font-weight:850; }
+    .status { display:inline-flex; gap:9px; align-items:center; margin-top:16px; color:var(--muted); font-size:.92rem; }
+    .status::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--gold); }
+    .placeholder { margin-top:15px; padding:clamp(22px,4vw,42px); border:2px dashed #a8bab4; color:var(--ink-soft); background:#fffdf7b3; }
+    .placeholder strong { color:var(--ink); }
+    .placeholder p:last-child { margin-bottom:0; }
+    .decision-grid { display:grid; grid-template-columns:1fr 1fr; gap:24px 48px; margin-top:8px; }
+    .decision-grid section { padding-top:12px; border-top:3px solid var(--aqua); }
+    .decision-grid section:last-child { border-color:var(--gold); }
+    .decision-grid p { color:var(--ink-soft); line-height:1.45; }
+    .closing { margin-top:auto; padding-top:28px; font-size:clamp(1.4rem,3vw,2.4rem); font-weight:750; letter-spacing:-.03em; }
+    .footnote { margin-top:auto; padding-top:20px; color:var(--muted); font-size:.83rem; }
+    .controls { position:absolute; z-index:5; left:0; right:0; bottom:0; display:flex; align-items:center; gap:16px; padding:15px clamp(24px,5vw,70px); background:linear-gradient(transparent,#ffffff 28%); }
+    .control-btn { display:grid; place-items:center; width:42px; height:42px; flex:0 0 auto; border:1px solid #bdc9c6; border-radius:50%; color:var(--ink); background:var(--white); cursor:pointer; }
+    .control-btn:hover, .control-btn:focus-visible { outline:3px solid var(--aqua); outline-offset:2px; }
+    .progress { height:4px; flex:1; overflow:hidden; background:#d9e0dc; }
+    .progress span { display:block; height:100%; width:12.5%; background:var(--aqua-ink); transition:width .25s ease; }
+    .count { min-width:54px; color:var(--muted); text-align:right; font-variant-numeric:tabular-nums; font-size:.88rem; }
+    .hint { position:absolute; right:clamp(24px,5vw,70px); top:26px; color:var(--muted); font-size:.8rem; }
+    .cover .hint { color:var(--muted); }
+    @media (max-width:720px) {
+      body { overflow:auto; }
+      .deck { width:100vw; height:100dvh; min-height:540px; }
+      .slide { padding:48px 28px 90px 35px; }
+      .cover-hero { grid-template-columns:1fr; align-items:start; gap:16px; margin:auto 0; }
+      .cover-art { width:min(100%, 280px); height:190px; min-height:0; margin:0 auto; }
+      .bot-illustration { width:min(72%, 185px); max-height:100%; }
+      .symbol.plus { top:8%; left:6%; font-size:2.2rem; }
+      .symbol.block { top:12%; right:8%; width:12px; height:12px; }
+      .symbol.times { right:5%; bottom:10%; font-size:2rem; }
+      .cover h1 { max-width:86%; }
+      .cover .subtitle { max-width:74%; }
+      .columns, .three, .decision-grid { grid-template-columns:1fr; gap:16px; }
+      .flat-block { padding-top:10px; }
+      .big-number { display:inline-block; margin-right:12px; font-size:2.5rem; }
+      .methodline { padding:11px 0; }
+      .controls { padding:10px 18px; gap:10px; }
+      .hint { display:none; }
+      .score { width:37px; height:37px; }
+      .result-table td, .result-table th { padding:10px 5px; }
+      .cover-meta { bottom:8%; }
+    }
+    @media (max-height:560px) and (min-width:721px) {
+      .deck { min-height:0; height:100vh; width:177.78vh; }
+      .slide { padding-top:34px; }
+      .cover-art { width:100%; height:min(52vh, 440px); min-height:240px; }
+    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
+    @media print {
+      @page { size:16in 9in; margin:0; }
+      body { overflow:visible; background:white; }
+      .deck { width:100%; height:auto; min-height:0; overflow:visible; box-shadow:none; }
+      .slide, .slide.active { position:relative; display:flex !important; flex-direction:column; width:100%; height:9in; page-break-after:always; break-after:page; padding: .65in .8in; overflow:hidden; animation:none; }
+      .controls, .hint { display:none !important; }
+      .cover { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    }
+
+    .visual h2 { margin-bottom:.4em; }
+    .visual figure { margin:0; }
+    .visual img { display:block; width:100%; height:auto; border:2px solid var(--ink); }
+    .solution-pair img { max-height:32vh; width:auto; max-width:100%; object-fit:contain; }
+    .visual figcaption { margin-top:.6em; font-weight:700; }
+    .visual p,.visual figcaption { line-height:1.38; }
+    .visual .lead { margin-bottom:1.1em; }
+    .trail { display:grid; grid-template-columns:minmax(180px,1fr) repeat(5,1fr); align-items:center; gap:8px; margin:14px 0; }
+    .trail b { background:var(--ink); color:white; text-align:center; padding:.45em; border-bottom:5px solid var(--aqua); }
+    .trail:nth-child(2) b { border-color:var(--gold); }
+    .trail:nth-child(3) b { border-color:#b9a0df; }
+    .flow,.pair { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,3vw,42px); }
+    .pair { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .panel { border-top:4px solid var(--aqua-ink); padding-top:16px; }
+    .panel:nth-child(2) { border-color:var(--gold); }
+    .panel h3,.panel figcaption { font-size:clamp(19px,2vw,28px); }
+    .sample { min-height:92px; display:grid; align-content:center; gap:8px; padding:12px; background:#eef6f5; color:var(--ink); font-weight:700; }
+    .ratings { margin-bottom:16px; display:grid; gap:12px; }
+    .results-grid { display:grid; grid-template-columns:1fr 1fr; align-items:start; gap:clamp(16px,3vw,42px); }
+    .rating { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) 2.4em; align-items:center; gap:8px; }
+    .rating-highlight .track i { background:var(--gold-ink); }
+    .rating-highlight strong { color:var(--gold-ink); }
+    .results-grid .result-table td,.results-grid .result-table th { padding:9px 5px; }
+    .results-grid .result-table th { white-space:nowrap; }
+    .track { background:#e5edeb; height:22px; }
+    .track i { display:block; height:100%; background:var(--aqua-ink); }
+    .rating strong { font-size:1.35em; }
+    .excerpt { font-size:clamp(21px,2.35vw,36px); margin:0; }
+    @media(max-width:720px) { .flow,.pair,.results-grid { grid-template-columns:1fr; } .trail { grid-template-columns:2fr repeat(5,1fr); gap:3px; } .trail b { padding:6px 0; } .rating { grid-template-columns:1.25fr 1fr 2em; gap:6px; } }
+    .end-slide { justify-content:center; }
+    .end-slide h2 { font-size:clamp(2.4rem,5.4vw,5rem); }
+    .end-slide .lead { margin-bottom:1.4em; }
+    .end-thanks { color:var(--aqua-ink); font-size:clamp(1.25rem,2.3vw,2rem); font-weight:800; margin:0; }
+    .end-art { display:grid; justify-items:center; }
+    .end-bot { display:block; width:min(80%,245px,34vh); translate:10% 0; }
+    .end-qr { display:grid; gap:.4em; width:min(100%,280px,38vh); color:var(--aqua-ink); text-align:center; font-size:clamp(.9rem,1.5vw,1.2rem); font-weight:800; }
+    .end-qr img { display:block; width:100%; height:auto; border:4px solid var(--ink); border-top-width:8px; }
+    .end-wave { transform-box:view-box; transform-origin:50px 49px; }
+    @keyframes bot-wave { 50% { transform:rotate(24deg); } }
+    .end-slide.active .end-wave { animation:bot-wave .48s ease-in-out infinite; }
+    @media (max-width:720px) {
+      .end-art { width:min(100%,300px); margin:12px auto 0; }
+    }
+    @media print, (prefers-reduced-motion:reduce) {
+      .end-slide.active .end-wave { animation:none; }
+    }
+    @media screen and (prefers-reduced-motion:no-preference) {
+      .slide.active > .eyebrow,.slide.active > h2,.slide.active > .lead,
+      .slide.active .trail,.slide.active .panel {
+        animation:lift-in .36s ease-out both;
+      }
+      .slide.active .trail:nth-child(2),.slide.active .flow .panel:nth-child(2) { animation-delay:.12s; }
+      .slide.active .trail:nth-child(3),.slide.active .flow .panel:nth-child(3) { animation-delay:.24s; }
+      .slide.active .solution-pair .panel + .panel { animation-delay:.2s; }
+      .slide.cover.active .cover-copy { animation:lift-in .45s ease-out both; --entry-x:-18px; --entry-y:0px; }
+      .slide.cover.active .cover-art { animation:lift-in .5s .08s ease-out both; --entry-x:18px; --entry-y:0px; }
+      .slide.active .track i { transform-origin:left; animation:grow-bar .56s .12s ease-out both; }
+    }
+    @keyframes lift-in {
+      from { opacity:0; transform:translate(var(--entry-x, 0px), var(--entry-y, 10px)); }
+      to { opacity:1; transform:translate(0); }
+    }
+    @keyframes grow-bar { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+  </style>
+</head>
+<body>
+  <main class="deck" aria-label="Apresentação do Cenário 3">
+    <section class="slide cover active" aria-label="Slide 1: Cenário 3">
+      <div class="cover-hero">
+        <div class="cover-copy">
+          <p class="eyebrow">Projeto de Matemática para Computadores</p>
+          <h1>Fábrica das <span>Possibilidades</span></h1>
+          <p class="subtitle">Avaliação dos jogos matemáticos por professores do ensino médio</p>
+        </div>
+        <div class="cover-art" aria-hidden="true">
+          <span class="symbol plus">+</span><span class="symbol block"></span><span class="symbol times">×</span>
+          <svg class="bot-illustration" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 56" shape-rendering="crispEdges">
+            <path fill="#112938" d="M22 0h4v10h-4zM8 8h32v4h4v24h-4v4H8v-4H4V12h4zM10 40h28v12H10zM6 44h4v8H6zM38 44h4v8h-4zM12 52h8v4h-8zM28 52h8v4h-8z"/>
+            <path fill="#f4c955" d="M22 0h4v4h-4zM8 12h32v24H8zM14 40h20v10H14z"/>
+            <path fill="#ffe7a0" d="M8 12h32v4H8zM14 40h20v3H14z"/>
+            <path fill="#183746" d="M12 18h24v12H12z"/>
+            <path fill="#71dfda" d="M16 21h4v5h-4zM28 21h4v5h-4z"/>
+            <path fill="#9c702c" d="M12 32h4v2h-4zM32 32h4v2h-4zM20 44h8v3h-8z"/>
+          </svg>
+        </div>
+      </div>
+      <p class="cover-meta">Cenário 3 · Fortaleza · 2026</p>
+      <span class="hint">Use ← → para navegar</span>
+    </section>
+
+<section class="slide visual" aria-label="Slide 2: 15 fases em três setores"><p class="eyebrow">O jogo</p><h2>15 fases em três setores</h2><p class="lead">Na fábrica, cada setor explora um princípio matemático em cinco fases.</p><div aria-label="Fases por setor"><div class="trail"><strong>Adição</strong><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b></div><div class="trail"><strong>Multiplicação</strong><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b></div><div class="trail"><strong>Casas de Pombo</strong><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b></div></div><p class="note">Três professores do ensino médio experimentaram algumas dessas fases e avaliaram o jogo.</p></section>
+    <section class="slide visual" aria-label="Slide 3: Como foi a avaliação">
+      <p class="eyebrow">Procedimento</p>
+      <h2>Como foi a avaliação</h2>
+      <p class="lead">Preparamos um questionário no Google Forms para ouvir três professores do ensino médio.</p>
+      <div class="flow">
+        <div class="panel">
+          <h3>1. Convidamos os professores</h3>
+          <div class="sample">Convite e link do formulário</div>
+          <p>Entramos em contato com os professores e enviamos o formulário.</p>
+        </div>
+        <div class="panel">
+          <h3>2. Eles jogaram</h3>
+          <img src="imagens-cenario-3/montagem.png" alt="Peças selecionadas para montar um robô no jogo">
+          <p>Os professores experimentaram algumas fases da Fábrica das Possibilidades.</p>
+        </div>
+        <div class="panel">
+          <h3>3. Eles responderam</h3>
+          <div class="sample">Como você avalia a diversão ao jogar?<span>①　②　③　④　⑤</span></div>
+          <p>Depois de jogar, preencheram o formulário com notas, comentários e sugestões.</p>
+        </div>
+      </div>
+    </section>
+<section class="slide visual" aria-label="Slide 4: As explicações receberam a maior média"><p class="eyebrow">Resultados · 3 professores · escala de 1 a 5</p><h2>As explicações receberam a maior média</h2><div class="results-grid"><div id="means" class="ratings"><div class="rating"><span>Navegação</span><div class="track" aria-hidden="true"><i style="width:86.67%"></i></div><strong>4,3</strong></div><div class="rating"><span>Clareza das instruções</span><div class="track" aria-hidden="true"><i style="width:73.33%"></i></div><strong>3,7</strong></div><div class="rating"><span>Compreensão dos conceitos</span><div class="track" aria-hidden="true"><i style="width:80.00%"></i></div><strong>4,0</strong></div><div class="rating rating-highlight"><span>Explicação após a resposta</span><div class="track" aria-hidden="true"><i style="width:93.33%"></i></div><strong>4,7</strong></div><div class="rating"><span>Diversão</span><div class="track" aria-hidden="true"><i style="width:86.67%"></i></div><strong>4,3</strong></div></div><div id="individual"><table class="result-table"><thead><tr><th>Aspecto</th><th>Prof. 1</th><th>Prof. 2</th><th>Prof. 3</th><th>Média</th></tr></thead><tbody><tr><td>Navegação</td><td>5</td><td>4</td><td>4</td><td>4,3</td></tr><tr><td>Clareza das instruções</td><td>3</td><td>5</td><td>3</td><td>3,7</td></tr><tr><td>Compreensão dos conceitos</td><td>3</td><td>5</td><td>4</td><td>4,0</td></tr><tr><td>Explicação após a resposta</td><td>5</td><td>5</td><td>4</td><td>4,7</td></tr><tr><td>Diversão</td><td>4</td><td>5</td><td>4</td><td>4,3</td></tr></tbody></table></div></div><p class="note">Dois professores avaliaram a clareza das instruções como regular. Todos deram 4 ou 5 à diversão.</p></section>
+<section class="slide visual" aria-label="Slide 5: O que os professores sugeriram"><p class="eyebrow">Comentários dos professores</p><h2>O que os professores sugeriram</h2><div class="pair"><figure class="panel"><img src="imagens-cenario-3/crachas.png" alt="Listas de certificação em elétrica, máquinas e trabalho em altura"><figcaption>Os crachás da fase Certificação Tripla</figcaption></figure><div class="panel"><h3>Dois professores pediram</h3><ul><li>Enunciados mais curtos.</li><li>Explicações para as siglas dos certificados.</li><li>Menos fórmulas antes das tentativas finais.</li></ul></div></div><p class="note">Um professor elogiou o tema da fábrica. Outro relatou travamentos no início e pediu atividades de adição e subtração mais difíceis.</p></section>
+<section class="slide visual" aria-label="Slide 6: Uma pergunta mais direta"><p class="eyebrow">Adição · A Grande Produção</p><h2>Uma pergunta mais direta</h2><p class="lead">A missão é escolher um coordenador entre os funcionários de quatro setores.</p><div class="pair"><div class="panel"><h3>Antes</h3><blockquote class="excerpt">“Se a fábrica precisa escolher apenas um funcionário entre os quatro setores, quantas possibilidades de escolha existem?”</blockquote></div><div class="panel"><h3>Depois</h3><blockquote class="excerpt">“Quantos funcionários podem ser escolhidos?”</blockquote></div></div></section>
+<section class="slide visual" aria-label="Slide 7: Da pista à resolução"><p class="eyebrow">Multiplicação · Robô Completo</p><h2>Da pista à resolução</h2><p class="lead">Na quarta fase, o aluno combina cabeça, corpo, braços e sensores. A pista descreve a escolha antes de mostrar a conta.</p><div class="pair solution-pair"><figure class="panel"><img src="imagens-cenario-3/pista.png" alt="Pergunta sobre os modelos possíveis, com uma pista textual e quatro alternativas"><figcaption>O aluno escolhe como resolver</figcaption></figure><figure class="panel"><img src="imagens-cenario-3/resolucao.png" alt="A resolução explica a multiplicação de 3 por 3 por 2 por 2, que resulta em 36 modelos"><figcaption>Depois da tentativa, pode conferir o cálculo</figcaption></figure></div></section>
+    <section class="slide end-slide" aria-label="Slide 8: Fim do expediente">
+      <div class="cover-hero">
+        <div class="cover-copy">
+          <p class="eyebrow">Fim do expediente</p>
+          <h2>A fábrica encerrou o turno.</h2>
+          <p class="lead">O B.O.T. ainda está contando quantas formas existem de dar tchau.</p>
+          <p class="end-thanks">Obrigado! Alguém tem alguma pergunta?</p>
+        </div>
+        <div class="end-art">
+          <svg class="end-bot" viewBox="0 0 92 62" role="img" aria-label="B.O.T. sentado sobre o QR code, sorrindo e acenando" shape-rendering="crispEdges">
+            <g class="end-wave">
+              <path fill="#112938" d="M46 45h10v-4h5v-9h-3V21h4v-6h4v5h4v-4h4v16h-4v12h-5v7H46z"/>
+              <path fill="#f4c955" d="M50 46h8v-4h6V30h-3v-6h5v3h4v-7h1v11h-4v12h-5v5H50z"/>
+              <path fill="#ffe7a0" d="M64 28h6v3h-6z"/>
+            </g>
+            <g transform="translate(8 6)">
+              <path fill="#112938" d="M22 0h4v10h-4zM8 8h32v4h4v24h-4v4H8v-4H4V12h4zM10 40h28v12H10zM6 44h4v8H6zM9 48h13v8H7v-4h2zM26 48h13v4h2v4H26z"/>
+              <path fill="#f4c955" d="M22 0h4v4h-4zM8 12h32v24H8zM14 40h20v10H14z"/>
+              <path fill="#ffe7a0" d="M8 12h32v4H8zM14 40h20v3H14zM10 51h8v2h-8zM30 51h8v2h-8z"/>
+              <path fill="#183746" d="M12 18h24v12H12z"/>
+              <path fill="#71dfda" d="M15 23h2v-2h4v2h2v2h-2v-2h-4v2h-2zM25 23h2v-2h4v2h2v2h-2v-2h-4v2h-2zM21 26h2v1h2v-1h2v2h-6z"/>
+              <path fill="#9c702c" d="M12 32h4v2h-4zM32 32h4v2h-4zM20 44h8v3h-8z"/>
+            </g>
+          </svg>
+          <a class="end-qr" href="https://fabrica-das-possibilidades.vercel.app/" target="_blank" rel="noopener">
+            <img src="imagens-cenario-3/qr-jogo.svg" alt="">
+            <span>Escaneie para jogar</span>
+          </a>
+        </div>
+      </div>
+    </section>
+    <nav class="controls" aria-label="Controles da apresentação">
+      <button class="control-btn" type="button" id="previous" aria-label="Slide anterior" title="Anterior (←)">←</button>
+      <div class="progress" role="progressbar" aria-label="Progresso da apresentação" aria-valuemin="1" aria-valuemax="8" aria-valuenow="1"><span></span></div>
+      <span class="count" aria-live="polite">01 / 08</span>
+      <button class="control-btn" type="button" id="next" aria-label="Próximo slide" title="Próximo (→)">→</button>
+    </nav>
+  </main>
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll('.slide')];
+      const previous = document.querySelector('#previous');
+      const next = document.querySelector('#next');
+      const bar = document.querySelector('.progress');
+      const fill = document.querySelector('.progress span');
+      const count = document.querySelector('.count');
+      bar.setAttribute('aria-valuemax', String(slides.length));
+      let current = 0;
+      const show = (index) => {
+        current = Math.max(0, Math.min(slides.length - 1, index));
+        slides.forEach((slide, i) => {
+          slide.classList.toggle('active', i === current);
+          slide.setAttribute('aria-hidden', i === current ? 'false' : 'true');
+        });
+        fill.style.width = `${((current + 1) / slides.length) * 100}%`;
+        bar.setAttribute('aria-valuenow', String(current + 1));
+        count.textContent = `${String(current + 1).padStart(2, '0')} / ${String(slides.length).padStart(2, '0')}`;
+        previous.disabled = current === 0;
+        next.disabled = current === slides.length - 1;
+        slides[current].scrollTop = 0;
+      };
+      previous.addEventListener('click', () => show(current - 1));
+      next.addEventListener('click', () => show(current + 1));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === ' ' && event.target.closest('button')) return;
+        if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
+        if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+        if (event.key === 'Home') show(0);
+        if (event.key === 'End') show(slides.length - 1);
+      });
+      let touchStart = null;
+      document.querySelector('.deck').addEventListener('touchstart', (event) => { touchStart = event.changedTouches[0].clientX; }, { passive: true });
+      document.querySelector('.deck').addEventListener('touchend', (event) => {
+        if (touchStart === null) return;
+        const distance = event.changedTouches[0].clientX - touchStart;
+        if (Math.abs(distance) > 70) show(current + (distance < 0 ? 1 : -1));
+        touchStart = null;
+      }, { passive: true });
+      show(0);
+    })();
+  </script>
+</body>
+</html>
