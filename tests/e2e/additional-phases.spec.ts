@@ -42,7 +42,8 @@ test('A Grande Produção permite tentar novamente e registra a vitória no mapa
   await page.getByRole('link', { name: 'Jogar fase 4 de adição' }).click();
   await expect(page.getByRole('heading', { name: 'A Grande Produção' })).toBeFocused();
   const answer = page.getByRole('radio', { name: '23', exact: true });
-  await expect(page.getByText('8 + 6 + 5 + 4 = ?', { exact: true })).toBeVisible();
+  await expect(page.getByText('Some um funcionário de cada setor.')).toBeVisible();
+  await expect(page.getByText('8 + 6 + 5 + 4 = ?', { exact: true })).toHaveCount(0);
   await expect(page.getByRole('radio')).toHaveCount(4);
   await expect(answer).toBeDisabled();
   for (const sector of ['mecânico', 'elétrico', 'administrativo', 'logística']) {
@@ -53,6 +54,7 @@ test('A Grande Produção permite tentar novamente e registra a vitória no mapa
   await chooseAnswer(page, 21);
   await page.getByRole('button', { name: 'Confirmar' }).click();
   await expect(page.getByRole('status')).toContainText('setor administrativo');
+  await expect(page.getByText(/Resolução completa/)).toBeVisible();
   await expect(page.getByRole('radio', { name: '21', exact: true })).not.toBeChecked();
   await chooseAnswer(page, 23);
   await expect(answer).toBeChecked();
@@ -84,7 +86,7 @@ test('Certificação Tripla destaca crachás repetidos e separa as pessoas em se
   await chooseAnswer(page, 24);
   await send.click();
   await expect(page.getByRole('status')).toContainText('pessoas afastadas');
-  await expect(solution).toHaveCount(0);
+  await expect(solution).toBeVisible();
   await chooseAnswer(page, 19);
   await send.click();
   await expect(page.getByRole('status')).toContainText('descontadas três vezes');
@@ -189,7 +191,7 @@ test('Código do Cofre valida os algarismos e explica os dois casos', async ({ p
   for (const guess of ['1.440', '2.025']) {
     await page.locator('.answer-options label').filter({ hasText: guess }).click();
     await send.click();
-    if (guess === '1.440') await expect(solution).toHaveCount(0);
+    await expect(solution).toBeVisible();
   }
   await expect(solution).toBeVisible();
   await page.locator('.answer-options label').filter({ hasText: '1.640' }).click();
@@ -253,7 +255,7 @@ test('Depósito Crítico simula retiradas e distingue 41 de 42 peças', async ({
   await expect(page.getByRole('heading', { name: 'Depósito Crítico' })).toBeFocused();
   const answer = page.getByRole('radio', { name: '42', exact: true });
   const draw = page.getByRole('button', { name: 'Retirar peça' });
-  await expect(page.getByRole('heading', { name: /6 peças azuis, 8 verdes, 12 vermelhas, 12 amarelas e 12 brancas/ })).toBeVisible();
+  await expect(page.getByText(/O depósito começa com 6 peças azuis, 8 verdes/)).toBeVisible();
   await page.evaluate(() => { Math.random = () => 0.99; });
   await expect(answer).toBeDisabled();
   await draw.click();
@@ -269,6 +271,7 @@ test('Depósito Crítico simula retiradas e distingue 41 de 42 peças', async ({
     await chooseAnswer(page, guess);
     await send.click();
     await expect(page.getByRole('status')).toContainText(message);
+    await expect(page.getByRole('heading', { name: 'Do pior cenário à garantia' })).toBeVisible();
   }
   await chooseAnswer(page, 42);
   await send.click();

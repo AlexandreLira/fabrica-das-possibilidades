@@ -26,6 +26,7 @@ export function PigeonholeChallenge({ challenge }: { challenge: PigeonholeChalle
   const [bridge] = useState(createGameBridge);
   const [lastBoxIndex, setLastBoxIndex] = useState<number | null>(null);
   const [gameRun, setGameRun] = useState(0);
+  const [solutionVisible, setSolutionVisible] = useState(false);
   const completeChallenge = useStore(appStore, (store) => store.completeChallenge);
   const target = challenge.targetOccupancy;
   const lineLimit = target === undefined ? undefined : target - 1;
@@ -48,6 +49,7 @@ export function PigeonholeChallenge({ challenge }: { challenge: PigeonholeChalle
 
   const confirmAnswer = () => {
     if (state.selectedAnswer === null) return;
+    setSolutionVisible(true);
     const correct = state.selectedAnswer === challenge.correctAnswer;
     dispatch({ type: 'confirm-answer' });
     bridge.emit('challenge:answer-evaluated', { answer: state.selectedAnswer, correct });
@@ -127,14 +129,15 @@ export function PigeonholeChallenge({ challenge }: { challenge: PigeonholeChalle
       hintVisible={state.hintVisible}
       feedback={state.feedback}
       completed={state.completed}
-      questionContent={target && <>Qual é o <strong>menor número</strong> de lotes que a fábrica precisa registrar para <strong>garantir</strong> que pelo menos uma das 7 linhas de produção tenha 12 lotes ou mais?</>}
+      solutionVisible={solutionVisible}
+      questionContent={target && <>Qual é o <strong>menor total</strong> de lotes que garante 12 em alguma das 7 linhas?</>}
       prompt={!target && <p className="challenge-equation">{challenge.equation}</p>}
       onSelect={(answer) => dispatch({ type: 'select-answer', answer })}
       onHint={() => dispatch({ type: 'show-hint' })}
       onConfirm={confirmAnswer}
     />
 
-    {state.completed && target && <div className="limit-distribution production-result">
+    {solutionVisible && target && <div className="limit-distribution production-result">
       <BotPortrait />
       <div>
         <strong>{challenge.equation}</strong>
@@ -142,7 +145,7 @@ export function PigeonholeChallenge({ challenge }: { challenge: PigeonholeChalle
         <p>Na fórmula N = m(k − 1) + 1, m é o número de linhas, k é a meta por linha e N é o menor total que garante a meta.</p>
       </div>
     </div>}
-    {state.completed && !target && <div className="limit-distribution">
+    {solutionVisible && !target && <div className="limit-distribution">
       <strong>Distribuição-limite: {balancedText}</strong>
       <p>{balancedText} mostra que não podemos garantir {challenge.correctAnswer + 1}, embora sempre possamos garantir pelo menos {challenge.correctAnswer} em algum grupo.</p>
     </div>}
@@ -152,6 +155,7 @@ export function PigeonholeChallenge({ challenge }: { challenge: PigeonholeChalle
       nextLabel={nextChallenge ? `Continuar para ${nextChallenge.title}` : 'Ver resumo final'}
       onReplay={() => {
         dispatch({ type: 'reset' });
+        setSolutionVisible(false);
         setLastBoxIndex(null);
         setGameRun((run) => run + 1);
       }}

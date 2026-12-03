@@ -86,7 +86,7 @@ novamente” reinicia a mecânica sem apagar a marca de conclusão da sessão.
 | Você | Desenvolvimento principal e coordenação | Organizar prioridades, manter a arquitetura, desenvolver a interface React, integrar as fases, coordenar revisões e cuidar da publicação quando prevista. |
 | Javier | Mecânicas e revisão técnica | Implementar interações e cenas Phaser, reaproveitar mecânicas, revisar código e avaliar a viabilidade técnica das propostas. |
 | Ribamar | Princípio da Adição | Elaborar desafios, explicar os gabaritos e validar se as implementações representam corretamente as propostas. |
-| Felipe | Princípio da Multiplicação | Elaborar desafios, explicar os gabaritos e validar se as implementações representam corretamente as propostas. |
+| Maria | Princípio da Multiplicação | Elaborar desafios, explicar os gabaritos e validar se as implementações representam corretamente as propostas. |
 | Andrey | Princípio das Casas de Pombo | Elaborar desafios, explicar os gabaritos e validar se as implementações representam corretamente as propostas. |
 | Eric | Narrativa, tutorial e apresentação | Desenvolver a história e os diálogos do B.O.T., elaborar instruções e organizar ou atualizar os slides quando uma próxima entrega exigir. |
 
@@ -96,6 +96,10 @@ refazer os slides ou a apresentação. O material poderá ser atualizado se uma
 entrega futura confirmar essa necessidade.
 
 ## Fluxo por desafio
+
+Para a avaliação final do Cenário 3, consulte o [plano de execução e materiais
+de avaliação](docs/cenario-3-avaliacao.md), que reúne responsáveis, prazos,
+questionário, registro dos resultados e checklist de entrega.
 
 Consulte o [guia de elaboração das fases](docs/fluxo-elaboracao-fases.md) para
 usar o modelo completo, os critérios de revisão e um exemplo preenchido.

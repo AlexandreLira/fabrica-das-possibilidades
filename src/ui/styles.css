@@ -158,6 +158,7 @@ h2 { font-size: 18px; font-weight: 800; line-height: 1.35; }
 .answer-panel .eyebrow { color: #49636a; }
 .challenge-equation { margin: 9px 0 14px; font: 900 31px monospace; text-align: center; }
 .challenge-equation.four-terms { font-size: clamp(20px, 6vw, 31px); }
+.challenge-support-note { margin: 9px 0 14px; padding: 10px 12px; border-left: 4px solid #71dfda; background: #173b47; color: #d3e0e2; font-size: 13px; line-height: 1.5; }
 .unlock-note { margin: -3px 0 12px; color: #49636a; font-size: 11px; text-align: center; }
 .answer-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; padding: 0; margin: 0; border: 0; }
 .answer-options label { min-height: 52px; display: grid; place-items: center; border: 2px solid #809097; background: #fffdf4; cursor: pointer; font: 800 18px monospace; }
@@ -173,6 +174,9 @@ h2 { font-size: 18px; font-weight: 800; line-height: 1.35; }
 .challenge-feedback { min-height: 20px; margin: 16px 0; }
 .challenge-feedback p { margin: 0; padding: 14px 16px; border: 2px solid #df7770; background: #482d32; color: #fff0e9; font-size: 13px; line-height: 1.55; }
 .challenge-feedback.is-success p { border-color: #71dfda; background: #17423f; color: #ecfffb; }
+.challenge-resolution { margin: 16px 0; padding: 14px 16px; border-left: 4px solid #71dfda; background: #173b47; color: #d3e0e2; }
+.challenge-resolution .eyebrow { color: #71dfda; }
+.challenge-resolution p { margin: 7px 0 0; font-size: 13px; line-height: 1.55; }
 .challenge-tutorial { margin: 18px 0 22px; padding: 14px 16px; border: 2px solid #45606e; background: #173340; }
 .tutorial-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .tutorial-heading h2 { margin: 0; font-size: 15px; }

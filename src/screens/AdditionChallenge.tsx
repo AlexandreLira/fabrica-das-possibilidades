@@ -16,7 +16,7 @@ export function AdditionChallenge({ challenge }: { challenge: AdditionChallengeD
     createAdditionChallengeState(),
   );
   const [bridge] = useState(createGameBridge);
-  const [wrongAttempts, setWrongAttempts] = useState(0);
+  const [solutionVisible, setSolutionVisible] = useState(false);
   const [gameRun, setGameRun] = useState(0);
   const completeChallenge = useStore(appStore, (store) => store.completeChallenge);
   const hasOverlaps = challenge.overlappingCertifications;
@@ -32,11 +32,11 @@ export function AdditionChallenge({ challenge }: { challenge: AdditionChallengeD
 
   const confirmAnswer = () => {
     if (state.selectedAnswer === null) return;
+    setSolutionVisible(true);
     const correct = state.selectedAnswer === challenge.correctAnswer;
     dispatch({ type: 'confirm-answer' });
     bridge.emit('challenge:answer-evaluated', { answer: state.selectedAnswer, correct });
     if (correct) completeChallenge(challenge.id);
-    else if (hasOverlaps) setWrongAttempts((attempts) => attempts + 1);
     const missionCompleted = challenge.completionMessage || appStore.getState().allChallengesCompleted;
     playFeedback(correct ? (missionCompleted ? 'complete' : 'success') : 'error');
   };
@@ -79,18 +79,23 @@ export function AdditionChallenge({ challenge }: { challenge: AdditionChallengeD
       hintVisible={state.hintVisible}
       feedback={state.feedback}
       completed={state.completed}
+      solutionVisible={solutionVisible}
       confirmLabel={hasOverlaps ? 'Enviar Resposta' : undefined}
-      prompt={!hasOverlaps && <p className={fourGroups ? "challenge-equation four-terms" : "challenge-equation"}>{challenge.equation}</p>}
+      prompt={!hasOverlaps && (challenge.id === 'adicao-4' && !state.completed
+        ? <p className="challenge-support-note">Some um funcionário de cada setor.</p>
+        : <p className={fourGroups ? "challenge-equation four-terms" : "challenge-equation"}>
+          {challenge.id === 'adicao-4' ? challenge.equation.replace('?', String(challenge.correctAnswer)) : challenge.equation}
+        </p>)}
       completionMessage={challenge.completionMessage}
       onSelect={(answer) => dispatch({ type: 'select-answer', answer })}
       onHint={() => dispatch({ type: 'show-hint' })}
       onConfirm={confirmAnswer}
     />
-    {hasOverlaps && (state.completed || wrongAttempts >= 2) && <CertificationBreakdown completed={state.completed} />}
+    {hasOverlaps && solutionVisible && <CertificationBreakdown completed={state.completed} />}
     {state.completed && <CompletionActions
       nextHref={nextChallenge ? `#/desafios/${nextChallenge.id}` : '#/conclusao'}
       nextLabel={nextChallenge ? `Continuar para ${nextChallenge.title}` : 'Ver resumo final'}
-      onReplay={() => { dispatch({ type: 'reset' }); setWrongAttempts(0); setGameRun((run) => run + 1); }}
+      onReplay={() => { dispatch({ type: 'reset' }); setSolutionVisible(false); setGameRun((run) => run + 1); }}
     />}
   </>;
 }

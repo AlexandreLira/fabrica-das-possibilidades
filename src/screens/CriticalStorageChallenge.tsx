@@ -62,6 +62,7 @@ export function CriticalStorageChallenge({ challenge }: { challenge: CriticalSto
   const [answer, setAnswer] = useState<number | null>(null);
   const [hintVisible, setHintVisible] = useState(false);
   const [feedback, setFeedback] = useState('');
+  const [solutionVisible, setSolutionVisible] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [lastDraw, setLastDraw] = useState<string | null>(null);
   const [firstTargetDraw, setFirstTargetDraw] = useState<number | null>(null);
@@ -88,6 +89,7 @@ export function CriticalStorageChallenge({ challenge }: { challenge: CriticalSto
 
   const confirm = () => {
     if (!explored || answer === null || completed) return;
+    setSolutionVisible(true);
     if (answer === challenge.correctAnswer) {
       setCompleted(true);
       setFeedback(challenge.successExplanation);
@@ -106,6 +108,7 @@ export function CriticalStorageChallenge({ challenge }: { challenge: CriticalSto
     setAnswer(null);
     setHintVisible(false);
     setFeedback('');
+    setSolutionVisible(false);
     setCompleted(false);
   };
 
@@ -133,14 +136,14 @@ export function CriticalStorageChallenge({ challenge }: { challenge: CriticalSto
     </section>
 
     <AnswerPanel challenge={challenge} ready={explored} readyMessage="Retire uma peça para liberar as respostas."
-      questionContent={<>{stockDescription} Retirando peças às cegas, sem reposição, qual é o <strong>menor número</strong> que garante 10 ou mais da mesma cor <strong>em qualquer ordem de retirada</strong>?</>}
-      selectedAnswer={answer} hintVisible={hintVisible} feedback={feedback} completed={completed}
+      questionContent={<>Sem reposição, qual é o <strong>menor número</strong> de peças que garante 10 da mesma cor, em qualquer ordem?</>}
+      selectedAnswer={answer} hintVisible={hintVisible} feedback={feedback} completed={completed} solutionVisible={solutionVisible}
       confirmLabel="Enviar Resposta" onSelect={(value) => { setAnswer(value); setFeedback(''); }}
       onHint={() => setHintVisible(true)} onConfirm={confirm}
     />
 
+    {solutionVisible && <StorageDemonstration />}
     {completed && <>
-      <StorageDemonstration />
       <CompletionActions nextHref="#/conclusao" nextLabel="Ver resumo final" onReplay={replay} />
     </>}
   </>;

@@ -58,6 +58,67 @@ test('monta um robô, explica o erro e apresenta as seis combinações', async (
   await expect(page.getByRole('button', { name: 'Carcaça ciano' })).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('mostra a resolução completa desde o primeiro erro e mantém durante a nova tentativa', async ({ page }) => {
+  await page.goto('/#/desafios/adicao-1');
+  await page.getByRole('button', { name: /Examinar rota local/ }).click();
+  await page.getByRole('button', { name: /Examinar rota expressa/ }).click();
+  await chooseAnswer(page, 6);
+  await page.getByRole('button', { name: 'Confirmar' }).click();
+
+  const resolution = page.getByText(/3 \+ 4 = 7 possibilidades/);
+  await expect(resolution).toBeVisible();
+  await chooseAnswer(page, 7);
+  await expect(resolution).toBeVisible();
+});
+
+test('mostra a solução especial do cofre após a primeira resposta errada', async ({ page }) => {
+  await page.goto('/#/desafios/multiplicacao-5');
+  for (const key of ['A', '1', '2', '0']) await page.getByRole('button', { name: key, exact: true }).click();
+  await page.getByRole('button', { name: 'Testar código' }).click();
+  await page.locator('.answer-options label').filter({ hasText: '1.440' }).click();
+  await page.getByRole('button', { name: 'Enviar Resposta' }).click();
+  await expect(page.getByRole('heading', { name: 'Conte os dois casos' })).toBeVisible();
+  await expect(page.getByText('5 × 328 = 1.640')).toBeVisible();
+});
+
+test('mostra a demonstração do depósito após a primeira resposta errada', async ({ page }) => {
+  await page.goto('/#/desafios/casas-de-pombo-5');
+  await page.getByRole('button', { name: 'Retirar peça' }).click();
+  await chooseAnswer(page, 41);
+  await page.getByRole('button', { name: 'Enviar Resposta' }).click();
+  await expect(page.getByRole('heading', { name: 'Do pior cenário à garantia' })).toBeVisible();
+  await expect(page.getByText('6 + 8 + 3 × 9 + 1 = 42')).toBeVisible();
+});
+
+test('explica as normas na primeira tela da fase de certificação', async ({ page }) => {
+  await page.goto('/#/desafios/adicao-5');
+  await expect(page.getByText(/NR significa Norma Regulamentadora/)).toBeVisible();
+  await expect(page.getByText(/NR-10.*eletricidade/i)).toBeVisible();
+  await expect(page.getByText(/NR-12.*máquinas e equipamentos/i)).toBeVisible();
+  await expect(page.getByText(/NR-35, da segurança no trabalho em altura/i)).toBeVisible();
+});
+
+test('reduz o apoio nas fases finais sem mostrar a operação antes da tentativa', async ({ page }) => {
+  await page.goto('/#/desafios/adicao-4');
+  await expect(page.getByText('Some um funcionário de cada setor.')).toBeVisible();
+  await expect(page.getByText('8 + 6 + 5 + 4 = ?')).toHaveCount(0);
+
+  await page.goto('/#/desafios/multiplicacao-4');
+  await expect(page.getByText('Cada robô usa uma opção de cada categoria.')).toBeVisible();
+  await expect(page.getByText('3 × 3 × 2 × 2 = ?')).toHaveCount(0);
+
+  await page.goto('/#/desafios/adicao-5');
+  await expect(page.locator('.challenge-equation')).toHaveCount(0);
+});
+
+test('abre a primeira fase mesmo quando o motor visual não carrega no mapa', async ({ page }) => {
+  await page.route(/.*\/assets\/.*(?:engine|phaser).*\.js$/, (route) => route.abort());
+  await page.goto('/#/setores');
+  await page.getByRole('link', { name: 'Jogar fase de Adição' }).click();
+  await expect(page.getByRole('heading', { name: 'Pedido com rota alternativa' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Examinar rota local/ })).toBeEnabled();
+});
+
 test('distribui sete peças, reinicia e conclui Casas de Pombo', async ({ page }) => {
   await page.goto('/#/desafios/casas-de-pombo-1');
   await page.getByRole('button', { name: 'Colocar peça na caixa 1' }).click();

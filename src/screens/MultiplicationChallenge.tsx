@@ -22,6 +22,7 @@ export function MultiplicationChallenge({ challenge }: { challenge: Multiplicati
   );
   const [bridge] = useState(createGameBridge);
   const [gameRun, setGameRun] = useState(0);
+  const [solutionVisible, setSolutionVisible] = useState(false);
   const completeChallenge = useStore(appStore, (store) => store.completeChallenge);
   const showAssembledCombinations = challenge.id === 'multiplicacao-2';
   const completeRobot = challenge.visual === 'complete-robot';
@@ -32,6 +33,7 @@ export function MultiplicationChallenge({ challenge }: { challenge: Multiplicati
 
   const confirmAnswer = () => {
     if (state.selectedAnswer === null) return;
+    setSolutionVisible(true);
     const correct = state.selectedAnswer === challenge.correctAnswer;
     dispatch({ type: 'confirm-answer' });
     bridge.emit('challenge:answer-evaluated', { answer: state.selectedAnswer, correct });
@@ -97,10 +99,13 @@ export function MultiplicationChallenge({ challenge }: { challenge: Multiplicati
       hintVisible={state.hintVisible}
       feedback={state.feedback}
       completed={state.completed}
+      solutionVisible={solutionVisible}
       confirmLabel={completeRobot ? 'Enviar Resposta' : undefined}
-      prompt={<p className={completeRobot ? "challenge-equation four-terms" : "challenge-equation"}>
-        {completeRobot && state.completed ? challenge.equation.replace('?', String(challenge.correctAnswer)) : challenge.equation}
-      </p>}
+      prompt={completeRobot && !state.completed
+        ? <p className="challenge-support-note">Cada robô usa uma opção de cada categoria.</p>
+        : <p className={completeRobot ? "challenge-equation four-terms" : "challenge-equation"}>
+          {completeRobot ? challenge.equation.replace('?', String(challenge.correctAnswer)) : challenge.equation}
+        </p>}
       onSelect={(answer) => dispatch({ type: 'select-answer', answer })}
       onHint={() => dispatch({ type: 'show-hint' })}
       onConfirm={confirmAnswer}
@@ -124,7 +129,7 @@ export function MultiplicationChallenge({ challenge }: { challenge: Multiplicati
     {state.completed && <CompletionActions
       nextHref={nextChallenge ? `#/desafios/${nextChallenge.id}` : '#/conclusao'}
       nextLabel={nextChallenge ? `Continuar para ${nextChallenge.title}` : 'Ver resumo final'}
-      onReplay={() => { dispatch({ type: 'reset' }); setGameRun((run) => run + 1); }}
+      onReplay={() => { dispatch({ type: 'reset' }); setSolutionVisible(false); setGameRun((run) => run + 1); }}
     />}
   </>;
 }

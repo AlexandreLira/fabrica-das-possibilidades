@@ -34,6 +34,7 @@ interface AnswerPanelProps {
   hintVisible: boolean;
   feedback: string;
   completed: boolean;
+  solutionVisible?: boolean;
   prompt?: ReactNode;
   questionContent?: ReactNode;
   onSelect: (answer: number) => void;
@@ -52,6 +53,7 @@ export function AnswerPanel({
   hintVisible,
   feedback,
   completed,
+  solutionVisible = false,
   prompt,
   questionContent,
   onSelect,
@@ -101,6 +103,10 @@ export function AnswerPanel({
       {completed && completionMessage && <BotBubble>{completionMessage}</BotBubble>}
       {feedback && <p>{feedback}</p>}
     </div>
+    {solutionVisible && !completed && <section className="challenge-resolution" aria-labelledby={`${challenge.id}-resolution-heading`}>
+      <span className="eyebrow" id={`${challenge.id}-resolution-heading`}>Resolução completa</span>
+      <p>{challenge.successExplanation}</p>
+    </section>}
   </>;
 }
 
